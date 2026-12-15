@@ -9,9 +9,4 @@ javac -encoding UTF-8 -d out src/*.java
 java -cp out Main
 ```
 
-Данные для демонстрации заданы в `src/Main.java`; при необходимости измените их. Запуск проверок:
-
-```sh
-javac -encoding UTF-8 -d out src/*.java tests/*.java
-java -cp out Test5
-```
+Данные для демонстрации заданы в `src/Main.java`; при необходимости измените их.

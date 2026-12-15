@@ -1,4 +1,7 @@
 import java.util.*;
+import java.nio.file.*;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.regex.*;
 import java.util.stream.*;
 
@@ -28,17 +31,19 @@ public class Main {
      
     static String removeString(String text) {
         int start=-1,end=-1;
-        for(int i=0;i<text.length();) { int cp=text.codePointAt(i), j=text.lastIndexOf(new String(Character.toChars(cp))); if(j>i && (end<0 || text.codePointCount(i,j+Character.charCount(cp))>text.codePointCount(start,end))){start=i;end=j+Character.charCount(cp);} i+=Character.charCount(cp); }
+        for(int i=0;i<text.length();) { int cp=text.codePointAt(i), j=text.lastIndexOf(new String(Character.toChars(cp))); if(j>=i && (end<0 || text.codePointCount(i,j+Character.charCount(cp))>text.codePointCount(start,end))){start=i;end=j+Character.charCount(cp);} i+=Character.charCount(cp); }
         return start<0?text:text.substring(0,start)+text.substring(end);
     }
     static String removeStream(String text) {
         int[] offsets=IntStream.range(0,text.length()).filter(i->!Character.isLowSurrogate(text.charAt(i))).toArray();
-        Optional<int[]> best=Arrays.stream(offsets).mapToObj(i->{int cp=text.codePointAt(i),j=text.lastIndexOf(new String(Character.toChars(cp)));return new int[]{i,j>i?j+Character.charCount(cp):i};}).filter(p->p[1]>p[0]).max(Comparator.<int[]>comparingInt(p->text.codePointCount(p[0],p[1])).thenComparingInt(p->-p[0]));
+        Optional<int[]> best=Arrays.stream(offsets).mapToObj(i->{int cp=text.codePointAt(i),j=text.lastIndexOf(new String(Character.toChars(cp)));return new int[]{i,j>=i?j+Character.charCount(cp):i};}).filter(p->p[1]>p[0]).max(Comparator.<int[]>comparingInt(p->text.codePointCount(p[0],p[1])).thenComparingInt(p->-p[0]));
         return best.map(p->text.substring(0,p[0])+text.substring(p[1])).orElse(text);
     }
     static String show(Set<Integer> s){return s.stream().map(Character::toString).collect(Collectors.joining(", "));}
-    public static void main(String[] args) {
-        Scanner sc=new Scanner(System.in); System.out.println("Введите текст (одна строка):"); String text=sc.hasNextLine()?sc.nextLine():"";
+    public static void main(String[] args) throws IOException {
+        String text;
+        if(args.length>0) text=Files.readString(Path.of(args[0]),StandardCharsets.UTF_8);
+        else { Scanner sc=new Scanner(System.in, StandardCharsets.UTF_8); System.out.println("Введите текст (одна строка):"); text=sc.hasNextLine()?sc.nextLine():""; }
         System.out.println("А3 String: "+correctString(text)); System.out.println("А3 Stream: "+correctStreamReal(text));
         System.out.println("А16 String: "+show(commonString(text))); System.out.println("А16 Stream: "+show(commonStream(text)));
         System.out.println("C3 String: "+removeString(text)); System.out.println("C3 Stream: "+removeStream(text));
