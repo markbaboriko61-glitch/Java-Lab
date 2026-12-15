@@ -1,0 +1,2 @@
+import java.math.*;
+public class Test7 {public static void main(String[]x){if(!Main.time24("12:00 AM").equals("00:00")||!Main.time24("12:00 PM").equals("12:00")||!Main.time24("11:59:59 PM").equals("23:59:59"))throw new AssertionError();if(Main.sum(new Object[]{1,2L,3.5}).compareTo(new BigDecimal("6.5"))!=0)throw new AssertionError();try{Main.sum(new Object[]{1,"a"});throw new AssertionError();}catch(IllegalArgumentException ok){}}}

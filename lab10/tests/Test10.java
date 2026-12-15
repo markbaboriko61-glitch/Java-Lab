@@ -1,0 +1,2 @@
+import java.math.*;
+public class Test10 {public static void main(String[]x)throws Exception {if(Main.parseNumber("en-US","1,234.50").compareTo(new BigDecimal("1234.50"))!=0)throw new AssertionError();if(Main.parseNumber("ru-RU","1 234,50").compareTo(new BigDecimal("1234.50"))!=0)throw new AssertionError();for(String[] a:new String[][]{{"en-US","12,34"},{"en-US","1.2abc"},{"zz-ZZ","1"},{"ru-RU","1.2"},{"en-US","9".repeat(400)}}){try{Main.parseNumber(a[0],a[1]);throw new AssertionError(a[1]);}catch(DataException ok){}}}}
